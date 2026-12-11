@@ -1,0 +1,8 @@
+{
+  "name": "MEVIQUE",
+  "description": "MEVIQUE is a cozy botanical menstrual hygiene online store offering 100% organic cotton pads, bamboo overnight protection, breathable liners, medical-grade silicone cups, and herbal cramp relief.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

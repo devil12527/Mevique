@@ -1,0 +1,332 @@
+{
+  "entities": {
+    "ShippingMethod": {
+      "title": "ShippingMethod",
+      "description": "Store shipping tier available during checkout",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of shipping method"
+        },
+        "carrier": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Carrier or courier service name"
+        },
+        "eta": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Estimated delivery window"
+        },
+        "price": {
+          "type": "number",
+          "description": "Base shipping fee in USD"
+        },
+        "freeThreshold": {
+          "type": "number",
+          "description": "Order subtotal above which shipping is free (0 means never free)"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether shoppers can select this method"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["name", "carrier", "eta", "price", "freeThreshold", "active", "updatedAt"]
+    },
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "Owner-editable product price, title, tagline, and availability overrides",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Product display name"
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240,
+          "description": "Short product description"
+        },
+        "price": {
+          "type": "number",
+          "description": "Base price in USD"
+        },
+        "featuredTag": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional short label"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether product can be added to bag"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["name", "tagline", "price", "inStock", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer e-commerce order and invoice record",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "pattern": "^MVQ-[0-9]{4,8}$",
+          "maxLength": 20,
+          "description": "Human-readable order identifier"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "pattern": "^INV-MVQ-[0-9]{4,8}$",
+          "maxLength": 24,
+          "description": "Official invoice number"
+        },
+        "customerUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Authenticated customer Firebase UID"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Customer full name"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Customer contact email"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30,
+          "description": "Customer phone number"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 240,
+          "description": "Street delivery address"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Delivery city"
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "description": "Delivery postal code"
+        },
+        "shippingMethodId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64,
+          "description": "Selected shipping method ID"
+        },
+        "shippingMethodName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Selected shipping method display name"
+        },
+        "shippingEta": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Estimated delivery window"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["upi", "credit_card", "debit_card", "cod", "card_door"],
+          "description": "Selected payment method"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "paid", "refunded"],
+          "description": "Payment verification status"
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Masked card last-4 or UPI transaction reference"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "AED"],
+          "description": "Order currency code selected at checkout"
+        },
+        "taxRatePct": {
+          "type": "number",
+          "description": "Applied GST percentage rate"
+        },
+        "cgstAmount": {
+          "type": "number",
+          "description": "CGST half of tax breakdown"
+        },
+        "sgstAmount": {
+          "type": "number",
+          "description": "SGST half of tax breakdown"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "packed", "shipped", "delivered", "cancelled"],
+          "description": "Fulfillment lifecycle status"
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Courier tracking code added by store owner"
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional applied promo code"
+        },
+        "giftNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional care card note"
+        },
+        "cancelReason": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional customer cancellation reason provided within 24 hours"
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was cancelled"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 20 purchased line items"
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Sum of item line totals"
+        },
+        "discount": {
+          "type": "number",
+          "description": "Promo discount amount"
+        },
+        "shippingCost": {
+          "type": "number",
+          "description": "Applied shipping fee (0 for free shipping)"
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "Calculated 5% GST tax amount"
+        },
+        "total": {
+          "type": "number",
+          "description": "Grand total payable"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "invoiceNumber",
+        "customerUid",
+        "customerName",
+        "email",
+        "phone",
+        "address",
+        "city",
+        "postalCode",
+        "shippingMethodId",
+        "shippingMethodName",
+        "shippingEta",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "items",
+        "subtotal",
+        "discount",
+        "shippingCost",
+        "taxAmount",
+        "total",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public store WhatsApp, UPI ID, and social handle settings managed by the store owner",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Digits-only WhatsApp number with country code"
+        },
+        "socialHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Brand social media handle"
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Merchant UPI ID for UPI checkout payments"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["whatsappNumber", "socialHandle", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/shippingMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/ShippingMethod" },
+      "description": "Storefront shipping tiers managed by the store owner and readable by shoppers"
+    },
+    "/catalog/{productId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Owner-editable catalog overrides for pricing, titles, and stock"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders and official invoice records"
+    },
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Public store WhatsApp and social profile configuration"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #fdf7f9;
+    color: #1a1a3a;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Gentle compositor-only cherry blossom & rose petal rain */
+@keyframes flower-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flower-opacity, 0.65);
+  }
+  50% {
+    transform: translate3d(var(--sway-x, 30px), 50vh, 0) rotate(145deg);
+    opacity: var(--flower-opacity, 0.65);
+  }
+  88% {
+    opacity: var(--flower-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway-x, 30px) * -0.45), 112vh, 0) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+/* Cute soft cloud drift */
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(16px, -4px, 0);
+  }
+}
+
+/* Cute star twinkle */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15) rotate(12deg);
+    opacity: 0.95;
+  }
+}
+
+/* Gentle product float */
+@keyframes cozy-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-flower-fall {
+  animation: flower-fall var(--fall-duration, 16s) linear var(--fall-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cloud-drift {
+  animation: cloud-drift 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cozy-float {
+  animation: cozy-float 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cozy-float-delayed {
+  animation: cozy-float 6.2s ease-in-out 1.4s infinite;
+  will-change: transform;
+}
+
+.animate-cozy-float-slow {
+  animation: cozy-float 6.8s ease-in-out 0.7s infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-flower-fall,
+  .animate-cloud-drift,
+  .animate-star-twinkle,
+  .animate-cozy-float,
+  .animate-cozy-float-delayed,
+  .animate-cozy-float-slow {
+    animation: none !important;
+  }
+  .animate-flower-fall {
+    display: none;
+  }
+}
+
+@media print {
+  .animate-flower-fall {
+    display: none !important;
+  }
+}

@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitives & Identity Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'mevique636@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidShippingMethod(data) {
+      return data.keys().hasAll(['name', 'carrier', 'eta', 'price', 'freeThreshold', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'carrier', 'eta', 'price', 'freeThreshold', 'active', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.carrier is string && data.carrier.size() >= 2 && data.carrier.size() <= 60
+        && data.eta is string && data.eta.size() >= 2 && data.eta.size() <= 60
+        && data.price is number && data.price >= 0 && data.price <= 500
+        && data.freeThreshold is number && data.freeThreshold >= 0 && data.freeThreshold <= 5000
+        && data.active is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogItem(data) {
+      return data.keys().hasAll(['name', 'tagline', 'price', 'inStock', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'tagline', 'price', 'featuredTag', 'inStock', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 240
+        && data.price is number && data.price >= 0 && data.price <= 10000
+        && (!('featuredTag' in data) || (data.featuredTag is string && data.featuredTag.size() <= 40))
+        && data.inStock is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'variantId', 'variantLabel', 'name', 'price', 'image', 'quantity'])
+        && item.keys().hasOnly(['productId', 'variantId', 'variantLabel', 'name', 'price', 'image', 'quantity'])
+        && item.productId is string && item.productId.size() >= 1 && item.productId.size() <= 80
+        && item.variantId is string && item.variantId.size() >= 1 && item.variantId.size() <= 80
+        && item.variantLabel is string && item.variantLabel.size() >= 1 && item.variantLabel.size() <= 100
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 140
+        && item.image is string && item.image.size() >= 1 && item.image.size() <= 300
+        && item.price is number && item.price >= 0 && item.price <= 5000
+        && item.quantity is int && item.quantity >= 1 && item.quantity <= 50;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'invoiceNumber', 'customerUid', 'customerName', 'email', 'phone',
+          'address', 'city', 'postalCode', 'shippingMethodId', 'shippingMethodName',
+          'shippingEta', 'paymentMethod', 'paymentStatus', 'status', 'items',
+          'subtotal', 'discount', 'shippingCost', 'taxAmount', 'total', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'invoiceNumber', 'customerUid', 'customerName', 'email', 'phone',
+          'address', 'city', 'postalCode', 'shippingMethodId', 'shippingMethodName',
+          'shippingEta', 'paymentMethod', 'paymentStatus', 'paymentReference', 'currency',
+          'taxRatePct', 'cgstAmount', 'sgstAmount', 'status', 'trackingNumber',
+          'promoCode', 'giftNote', 'cancelReason', 'cancelledAt', 'items', 'subtotal',
+          'discount', 'shippingCost', 'taxAmount', 'total', 'createdAt', 'updatedAt'
+        ])
+        && data.orderNumber is string && data.orderNumber.size() <= 20 && data.orderNumber.matches('^MVQ-[0-9]{4,8}$')
+        && data.invoiceNumber is string && data.invoiceNumber.size() <= 24 && data.invoiceNumber.matches('^INV-MVQ-[0-9]{4,8}$')
+        && isValidId(data.customerUid)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 30
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 240
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.postalCode is string && data.postalCode.size() >= 3 && data.postalCode.size() <= 20
+        && isValidId(data.shippingMethodId)
+        && data.shippingMethodName is string && data.shippingMethodName.size() >= 2 && data.shippingMethodName.size() <= 80
+        && data.shippingEta is string && data.shippingEta.size() >= 2 && data.shippingEta.size() <= 60
+        && data.paymentMethod in ['upi', 'credit_card', 'debit_card', 'cod', 'card_door']
+        && data.paymentStatus in ['pending', 'paid', 'refunded']
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 80))
+        && (!('currency' in data) || data.currency in ['INR', 'USD', 'EUR', 'GBP', 'AED'])
+        && (!('taxRatePct' in data) || (data.taxRatePct is number && data.taxRatePct >= 0 && data.taxRatePct <= 30))
+        && (!('cgstAmount' in data) || (data.cgstAmount is number && data.cgstAmount >= 0 && data.cgstAmount <= 10000))
+        && (!('sgstAmount' in data) || (data.sgstAmount is number && data.sgstAmount >= 0 && data.sgstAmount <= 10000))
+        && data.status in ['pending', 'packed', 'shipped', 'delivered', 'cancelled']
+        && (!('trackingNumber' in data) || (data.trackingNumber is string && data.trackingNumber.size() <= 80))
+        && (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 32))
+        && (!('giftNote' in data) || (data.giftNote is string && data.giftNote.size() <= 300))
+        && (!('cancelReason' in data) || (data.cancelReason is string && data.cancelReason.size() <= 200))
+        && (!('cancelledAt' in data) || data.cancelledAt is timestamp)
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 20
+        && isValidOrderItem(data.items[0])
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 50000
+        && data.discount is number && data.discount >= 0 && data.discount <= 50000
+        && data.shippingCost is number && data.shippingCost >= 0 && data.shippingCost <= 1000
+        && data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 10000
+        && data.total is number && data.total >= 0 && data.total <= 60000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreConfig(data) {
+      return data.keys().hasAll(['whatsappNumber', 'socialHandle', 'updatedAt'])
+        && data.keys().hasOnly(['whatsappNumber', 'socialHandle', 'upiId', 'updatedAt'])
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 24
+        && data.socialHandle is string && data.socialHandle.size() >= 2 && data.socialHandle.size() <= 40
+        && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 80))
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Connection Health Check
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    // 5. Shipping Methods Collection
+    match /shippingMethods/{methodId} {
+      allow get: if isValidId(methodId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(methodId)
+        && isValidShippingMethod(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(methodId)
+        && isValidShippingMethod(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'carrier', 'eta', 'price', 'freeThreshold', 'active', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(methodId);
+    }
+
+    // 6. Owner-Editable Catalog Overrides
+    match /catalog/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidCatalogItem(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidCatalogItem(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tagline', 'price', 'featuredTag', 'inStock', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // 7. Orders & Invoices Collection
+    match /orders/{orderId} {
+      allow get: if isSignedIn()
+        && isValidId(orderId)
+        && (existing().customerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.customerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().customerUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().paymentStatus == 'pending'
+        && !('cancelReason' in incoming())
+        && !('cancelledAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().customerUid == existing().customerUid
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().invoiceNumber == existing().invoiceNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().subtotal == existing().subtotal
+        && incoming().total == existing().total
+        && incoming().paymentMethod == existing().paymentMethod
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'paymentStatus', 'trackingNumber', 'updatedAt'
+          ]))
+          ||
+          (isSignedIn()
+            && existing().customerUid == request.auth.uid
+            && existing().status in ['pending', 'packed']
+            && request.time <= existing().createdAt + duration.value(24, 'h')
+            && incoming().status == 'cancelled'
+            && (
+              (existing().paymentStatus == 'paid' && incoming().paymentStatus == 'refunded') ||
+              (existing().paymentStatus != 'paid' && incoming().paymentStatus == existing().paymentStatus)
+            )
+            && incoming().cancelledAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'paymentStatus', 'cancelReason', 'cancelledAt', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // 8. Public Store WhatsApp, UPI ID & Social Handle Settings
+    match /storeConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidStoreConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidStoreConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber', 'socialHandle', 'upiId', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}
