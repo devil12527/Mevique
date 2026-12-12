@@ -9,7 +9,17 @@
       content="Shop MEVIQUE cotton-soft XL 280mm sanitary pads, 12-hour Moonlight Care XXL 320mm night pads, Mevo+ Soft baby diapers, and gynecologist-guided sensitive skin care."
     />
     <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#8E1742" />
     <link rel="canonical" href="https://meviqueindia.shop/" />
+
+    <!-- Google Search Site Icon & Browser Favicons -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- OpenGraph & Social Preview -->
     <meta property="og:site_name" content="MEVIQUE" />
     <meta property="og:url" content="https://meviqueindia.shop/" />
     <meta property="og:title" content="MEVIQUE — Premium Sanitary Pads, Moonlight Care &amp; Baby Diapers" />
@@ -18,53 +28,100 @@
       content="Shop MEVIQUE cotton-soft XL 280mm sanitary pads, 12-hour Moonlight Care XXL 320mm night pads, Mevo+ Soft baby diapers, and gynecologist-guided sensitive skin care."
     />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content="https://meviqueindia.shop/logo-512.png" />
+    <meta property="og:image:secure_url" content="https://meviqueindia.shop/logo-512.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="MEVIQUE Official Brand Logo" />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="MEVIQUE — Inspired by Quality | Cozy Care Store" />
     <meta
       name="twitter:description"
       content="Dermatologically tested sanitary pads, 12H overnight protection, and Mevo+ baby diapers crafted for sensitive skin."
     />
+    <meta name="twitter:image" content="https://meviqueindia.shop/logo-512.png" />
+
+    <!-- Schema.org Organization, WebSite & OnlineStore with Official Brand Logo -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "OnlineStore",
-        "name": "MEVIQUE",
-        "url": "https://meviqueindia.shop",
-        "description": "Dermatologically tested sanitary pads, Moonlight Care overnight protection, and Mevo+ soft baby diapers crafted for sensitive skin.",
-        "makesOffer": [
+        "@graph": [
           {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Product",
-              "name": "MEVIQUE Premium Sanitary Pads - XL 280mm (40 Pads)"
+            "@type": "Organization",
+            "@id": "https://meviqueindia.shop/#organization",
+            "name": "MEVIQUE",
+            "alternateName": "MEVIQUE India",
+            "url": "https://meviqueindia.shop/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://meviqueindia.shop/logo-512.png",
+              "width": 512,
+              "height": 512
             },
-            "priceCurrency": "USD",
-            "price": "16.00",
-            "availability": "https://schema.org/InStock"
+            "image": "https://meviqueindia.shop/logo-512.png",
+            "sameAs": [
+              "https://www.instagram.com/meviqueindia/",
+              "https://www.facebook.com/meviqueindia/",
+              "https://www.youtube.com/@meviqueindia"
+            ]
           },
           {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Product",
-              "name": "MEVIQUE Moonlight Care - XXL 320mm (40 Pads)"
-            },
-            "priceCurrency": "USD",
-            "price": "19.00",
-            "availability": "https://schema.org/InStock"
+            "@type": "WebSite",
+            "@id": "https://meviqueindia.shop/#website",
+            "url": "https://meviqueindia.shop/",
+            "name": "MEVIQUE",
+            "publisher": {
+              "@id": "https://meviqueindia.shop/#organization"
+            }
           },
           {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Product",
-              "name": "MEVIQUE Mevo+ Soft Baby Diaper - Medium (42 Diapers)"
-            },
-            "priceCurrency": "USD",
-            "price": "22.00",
-            "availability": "https://schema.org/InStock"
+            "@type": "OnlineStore",
+            "@id": "https://meviqueindia.shop/#store",
+            "name": "MEVIQUE",
+            "url": "https://meviqueindia.shop/",
+            "logo": "https://meviqueindia.shop/logo-512.png",
+            "image": "https://meviqueindia.shop/logo-512.png",
+            "description": "Dermatologically tested sanitary pads, Moonlight Care overnight protection, and Mevo+ soft baby diapers crafted for sensitive skin.",
+            "makesOffer": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Product",
+                  "name": "MEVIQUE Premium Sanitary Pads - XL 280mm (40 Pads)"
+                },
+                "priceCurrency": "INR",
+                "price": "349.00",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Product",
+                  "name": "MEVIQUE Moonlight Care - XXL 320mm (40 Pads)"
+                },
+                "priceCurrency": "INR",
+                "price": "449.00",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Product",
+                  "name": "MEVIQUE Mevo+ Soft Baby Diaper - Medium (42 Diapers)"
+                },
+                "priceCurrency": "INR",
+                "price": "549.00",
+                "availability": "https://schema.org/InStock"
+              }
+            ]
           }
         ]
       }
     </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

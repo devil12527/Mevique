@@ -50,7 +50,7 @@ export const Footer: React.FC<FooterProps> = ({
               alt="MEVIQUE emblem"
               referrerPolicy="no-referrer"
               onError={() => setBadgeError(true)}
-              className="h-11 w-11 rounded-full border border-[#EAD6DF] object-cover"
+              className="h-12 w-12 shrink-0 rounded-full object-cover scale-[1.04] shadow-xs"
             />
           )}
           <div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Baby, Flower2, Gift, Moon, Package, Sparkles } from 'lucide-react';
 import {
+  BRAND_LOGO_BADGE,
   MEVO_DIAPER_IMAGE,
   MOONLIGHT_BOX_IMAGE,
   XL_PADS_IMAGE,
@@ -157,6 +158,26 @@ export const Hero: React.FC<HeroProps> = ({ onSelectCategory }) => {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5"
           >
+            <div className="mb-4 inline-flex items-center gap-3">
+              {!imgErr.logo && (
+                <img
+                  src={BRAND_LOGO_BADGE}
+                  alt="MEVIQUE Official Brand Logo"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgErr((p) => ({ ...p, logo: true }))}
+                  className="h-12 w-12 shrink-0 rounded-full object-cover scale-[1.04] shadow-sm"
+                />
+              )}
+              <div>
+                <p className="font-display text-lg font-semibold tracking-wide text-[#16225B]">
+                  MEVIQUE INDIA
+                </p>
+                <p className="text-[11px] font-medium tracking-wider uppercase text-[#8E1742]">
+                  Inspired by Quality
+                </p>
+              </div>
+            </div>
+
             <h1 className="font-display text-[clamp(2.35rem,4.2vw,3.6rem)] font-bold leading-[1.08] tracking-tight text-[#1A1635] text-balance">
               Softest Care,
               <br />

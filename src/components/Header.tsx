@@ -189,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
                   alt="MEVIQUE Logo"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
-                  className="h-9 w-9 rounded-full border border-[#EBC5D5] object-cover shadow-xs"
+                  className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full object-cover scale-[1.04] shadow-xs"
                 />
               )}
               <span className="font-display text-xl font-semibold tracking-wide text-[#16225B] whitespace-nowrap sm:text-2xl">
@@ -517,7 +517,7 @@ export const Header: React.FC<HeaderProps> = ({
                       src={BRAND_LOGO_BADGE}
                       alt="MEVIQUE Logo"
                       referrerPolicy="no-referrer"
-                      className="h-9 w-9 rounded-full border border-[#EBC5D5] object-cover"
+                      className="h-10 w-10 shrink-0 rounded-full object-cover scale-[1.04] shadow-xs"
                     />
                   )}
                   <div>
